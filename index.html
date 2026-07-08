@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>単語テスト</title>
+<style>
+  :root {
+    --bg: #16181d;
+    --surface: #1e2128;
+    --surface-2: #262a33;
+    --border: #333844;
+    --text: #e8eaed;
+    --muted: #9aa0ab;
+    --accent: #6ea8fe;
+    --correct: #4ade80;
+    --wrong: #f87171;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #app {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 20px 18px 40px;
+    min-height: 100vh;
+  }
+  h1 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    margin: 8px 0 20px;
+    text-align: center;
+    color: var(--text);
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 18px;
+    margin-bottom: 16px;
+  }
+  label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 8px; }
+  textarea {
+    width: 100%;
+    min-height: 200px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 12px;
+    font-size: 15px;
+    font-family: "SF Mono", Menlo, monospace;
+    resize: vertical;
+    line-height: 1.6;
+  }
+  textarea:focus, input:focus { outline: none; border-color: var(--accent); }
+  .hint { font-size: 12px; color: var(--muted); margin: 8px 0 0; line-height: 1.6; }
+  button {
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: background 0.15s, opacity 0.15s;
+  }
+  .btn-primary { background: var(--accent); color: #10131a; width: 100%; }
+  .btn-primary:active { opacity: 0.8; }
+  .btn-ghost {
+    background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-row { display: flex; gap: 10px; margin-top: 14px; }
+  .btn-row button { flex: 1; }
+
+  .mode-group { display: flex; gap: 10px; margin-bottom: 6px; }
+  .mode-btn {
+    flex: 1;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 16px 10px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .mode-btn:active { border-color: var(--accent); }
+
+  /* Quiz */
+  .progress-bar {
+    height: 5px; background: var(--surface-2);
+    border-radius: 3px; overflow: hidden; margin-bottom: 6px;
+  }
+  .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.25s; }
+  .meta-row {
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: var(--muted); margin-bottom: 22px;
+  }
+  .question {
+    font-size: 30px;
+    font-weight: 600;
+    text-align: center;
+    margin: 26px 0;
+    line-height: 1.4;
+    word-break: break-word;
+  }
+  .q-dir { text-align: center; font-size: 12px; color: var(--muted); letter-spacing: 0.08em; margin-bottom: 4px; }
+  input[type=text] {
+    width: 100%;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    padding: 16px;
+    font-size: 20px;
+    text-align: center;
+  }
+  .feedback {
+    text-align: center;
+    min-height: 60px;
+    margin: 18px 0 6px;
+  }
+  .fb-mark { font-size: 26px; font-weight: 700; }
+  .fb-mark.ok { color: var(--correct); }
+  .fb-mark.ng { color: var(--wrong); }
+  .fb-answer { font-size: 17px; margin-top: 6px; color: var(--text); }
+  .fb-answer .lbl { color: var(--muted); font-size: 13px; }
+
+  /* Result */
+  .result-num { font-size: 46px; font-weight: 700; text-align: center; margin: 10px 0 2px; }
+  .result-sub { text-align: center; color: var(--muted); margin-bottom: 20px; }
+  .wrong-list { margin-top: 8px; }
+  .wrong-item {
+    display: flex; justify-content: space-between; gap: 12px;
+    padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 15px;
+  }
+  .wrong-item:last-child { border-bottom: none; }
+  .wrong-item .en { color: var(--text); }
+  .wrong-item .ja { color: var(--muted); text-align: right; }
+  .badge {
+    display: inline-block; background: var(--surface-2); color: var(--muted);
+    font-size: 12px; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px;
+  }
+  .center { text-align: center; }
+  .cleared { font-size: 40px; text-align:center; margin: 14px 0 4px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+"use strict";
+const LS_KEY = "vocab_words_v1";
+const app = document.getElementById("app");
+
+let state = {
+  words: [],        // [{en, ja}]
+  mode: "ja2en",    // ja2en | en2ja
+  round: 1,
+  queue: [],        // indices for this round (shuffled)
+  pos: 0,
+  wrongThisRound: [],
+  answered: false,
+  lastResult: null,
+};
+
+// ---------- utils ----------
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function normalize(s){
+  return s.trim().toLowerCase().replace(/\s+/g," ");
+}
+// accepted answers separated by "/" ; exact (normalized) match
+function isCorrect(input, answer){
+  const inp = normalize(input);
+  return answer.split("/").some(a => normalize(a) === inp && inp.length>0);
+}
+
+function parseWords(text){
+  const out = [];
+  text.split("\n").forEach(line=>{
+    line = line.trim();
+    if(!line) return;
+    let parts;
+    if(line.includes("\t")) parts = line.split("\t");
+    else parts = line.split(/[,、]/);
+    if(parts.length < 2) return;
+    const en = parts[0].trim();
+    const ja = parts.slice(1).join(",").trim();
+    if(en && ja) out.push({en, ja});
+  });
+  return out;
+}
+
+function saveWords(text){ localStorage.setItem(LS_KEY, text); }
+function loadWords(){ return localStorage.getItem(LS_KEY) || ""; }
+
+// ---------- screens ----------
+function renderSetup(){
+  const saved = loadWords();
+  app.innerHTML = `
+    <h1>単語テスト</h1>
+    <div class="card">
+      <label>単語リスト（1行に「英語, 日本語」）</label>
+      <textarea id="ta" placeholder="apple, りんご&#10;run, 走る/駆ける&#10;beautiful, 美しい">${escapeHtml(saved)}</textarea>
+      <p class="hint">・カンマ（, / 、）またはタブ区切り<br>・答えが複数あるときは「/」で区切ると全部正解になります（例：走る/駆ける）<br>・内容は端末に保存され、次回も残ります</p>
+    </div>
+    <div class="card">
+      <label>出題方向を選んでスタート</label>
+      <div class="mode-group">
+        <button class="mode-btn" data-mode="ja2en">日本語 → 英語</button>
+        <button class="mode-btn" data-mode="en2ja">英語 → 日本語</button>
+      </div>
+    </div>
+  `;
+  const ta = document.getElementById("ta");
+  ta.addEventListener("input", ()=> saveWords(ta.value));
+  app.querySelectorAll(".mode-btn").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      const words = parseWords(ta.value);
+      if(words.length === 0){ alert("有効な単語が1つもありません。\n「英語, 日本語」の形式で入力してください。"); return; }
+      saveWords(ta.value);
+      startSession(words, b.dataset.mode);
+    });
+  });
+}
+
+function startSession(words, mode){
+  state.words = words;
+  state.mode = mode;
+  state.round = 1;
+  startRound(words.map((_,i)=>i));
+}
+
+function startRound(indices){
+  state.queue = shuffle(indices);
+  state.pos = 0;
+  state.wrongThisRound = [];
+  state.answered = false;
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const idx = state.queue[state.pos];
+  const w = state.words[idx];
+  const isJa2En = state.mode === "ja2en";
+  const q = isJa2En ? w.ja : w.en;
+  const dir = isJa2En ? "日本語 → 英語" : "英語 → 日本語";
+  const total = state.queue.length;
+  const cur = state.pos + 1;
+  const pct = Math.round((state.pos/total)*100);
+  const ime = isJa2En ? "" : `lang="ja"`;
+
+  app.innerHTML = `
+    <div class="badge">${state.round}周目</div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="meta-row"><span>${cur} / ${total}</span><span>間違い ${state.wrongThisRound.length}</span></div>
+    <div class="q-dir">${dir}</div>
+    <div class="question">${escapeHtml(displayQ(q))}</div>
+    <input type="text" id="ans" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" ${ime} placeholder="答えを入力">
+    <div class="feedback" id="fb"></div>
+    <button class="btn-primary" id="submit">答え合わせ（Enter）</button>
+  `;
+  const inp = document.getElementById("ans");
+  const btn = document.getElementById("submit");
+  inp.focus();
+
+  const onSubmit = ()=>{
+    if(!state.answered) checkAnswer();
+    else nextQuestion();
+  };
+  btn.addEventListener("click", onSubmit);
+  inp.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); onSubmit(); }});
+}
+
+// show first accepted answer as the question when answer field has "/"
+function displayQ(q){ return q.split("/")[0]; }
+
+function checkAnswer(){
+  const idx = state.queue[state.pos];
+  const w = state.words[idx];
+  const isJa2En = state.mode === "ja2en";
+  const answer = isJa2En ? w.en : w.ja;
+  const input = document.getElementById("ans").value;
+  const ok = isCorrect(input, answer);
+
+  state.answered = true;
+  if(!ok) state.wrongThisRound.push(idx);
+
+  const inp = document.getElementById("ans");
+  inp.disabled = true;
+  inp.style.borderColor = ok ? "var(--correct)" : "var(--wrong)";
+
+  const fb = document.getElementById("fb");
+  fb.innerHTML = ok
+    ? `<div class="fb-mark ok">正解 ○</div>`
+    : `<div class="fb-mark ng">不正解 ×</div>
+       <div class="fb-answer"><span class="lbl">正解： </span>${escapeHtml(answer.split("/").join(" / "))}</div>`;
+
+  const btn = document.getElementById("submit");
+  const isLast = state.pos >= state.queue.length - 1;
+  btn.textContent = isLast ? "結果を見る（Enter）" : "次へ（Enter）";
+  btn.focus();
+}
+
+function nextQuestion(){
+  state.pos++;
+  state.answered = false;
+  if(state.pos >= state.queue.length) renderResult();
+  else renderQuestion();
+}
+
+function renderResult(){
+  const total = state.queue.length;
+  const wrong = state.wrongThisRound;
+  const correct = total - wrong.length;
+
+  state.lastResult = { total, correct, wrong: wrong.slice() };
+
+  if(wrong.length === 0){
+    app.innerHTML = `
+      <h1>単語テスト</h1>
+      <div class="card center">
+        <div class="cleared">🎉</div>
+        <div class="result-num">全問正解</div>
+        <div class="result-sub">${state.round}周目 ・ ${total}問すべて正解！</div>
+        <button class="btn-primary" id="again">最初に戻る</button>
+      </div>
+    `;
+    document.getElementById("again").addEventListener("click", renderSetup);
+    return;
+  }
+
+  const isJa2En = state.mode === "ja2en";
+  const listHtml = wrong.map(i=>{
+    const w = state.words[i];
+    const left = isJa2En ? w.ja : w.en;
+    const right = isJa2En ? w.en : w.ja;
+    return `<div class="wrong-item"><span class="en">${escapeHtml(displayQ(left))}</span><span class="ja">${escapeHtml(right.split("/").join(" / "))}</span></div>`;
+  }).join("");
+
+  app.innerHTML = `
+    <h1>単語テスト</h1>
+    <div class="card center">
+      <div class="badge">${state.round}周目 結果</div>
+      <div class="result-num">${correct} / ${total}</div>
+      <div class="result-sub">間違い ${wrong.length}問</div>
+    </div>
+    <div class="card">
+      <label>間違えた単語（次の周で再出題）</label>
+      <div class="wrong-list">${listHtml}</div>
+    </div>
+    <button class="btn-primary" id="next">${state.round+1}周目へ（間違いのみ）</button>
+    <div class="btn-row">
+      <button class="btn-ghost" id="restart">同じ問題を最初から</button>
+      <button class="btn-ghost" id="home">単語設定に戻る</button>
+    </div>
+  `;
+  document.getElementById("next").addEventListener("click", ()=>{
+    state.round++;
+    startRound(wrong.slice());
+  });
+  document.getElementById("restart").addEventListener("click", ()=>{
+    state.round = 1;
+    startRound(state.words.map((_,i)=>i));
+  });
+  document.getElementById("home").addEventListener("click", renderSetup);
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+renderSetup();
+</script>
+</body>
+</html>
