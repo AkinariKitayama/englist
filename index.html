@@ -46,10 +46,11 @@
     padding: 20px 18px;
     margin-bottom: 16px;
   }
+  .card-title { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
   label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 8px; }
   textarea {
     width: 100%;
-    min-height: 200px;
+    min-height: 150px;
     background: var(--bg);
     border: 1px solid var(--border);
     border-radius: 10px;
@@ -61,7 +62,7 @@
     line-height: 1.6;
   }
   textarea:focus, input:focus { outline: none; border-color: var(--accent); }
-  .hint { font-size: 12px; color: var(--muted); margin: 8px 0 0; line-height: 1.6; }
+  .hint { font-size: 12px; color: var(--muted); margin: 8px 0 14px; line-height: 1.6; }
   button {
     font-family: inherit;
     font-size: 16px;
@@ -81,18 +82,20 @@
   .btn-row { display: flex; gap: 10px; margin-top: 14px; }
   .btn-row button { flex: 1; }
 
-  .mode-group { display: flex; gap: 10px; margin-bottom: 6px; }
+  .mode-group { display: flex; gap: 10px; }
   .mode-btn {
     flex: 1;
     background: var(--surface-2);
     border: 1px solid var(--border);
     color: var(--text);
-    padding: 16px 10px;
+    padding: 15px 8px;
     border-radius: 12px;
     font-size: 15px;
     font-weight: 600;
   }
   .mode-btn:active { border-color: var(--accent); }
+  .mode-btn:disabled { opacity: 0.4; }
+  .count-note { font-size: 12px; color: var(--muted); margin: 10px 0 0; text-align: right; }
 
   /* Quiz */
   .progress-bar {
@@ -105,7 +108,7 @@
     font-size: 12px; color: var(--muted); margin-bottom: 22px;
   }
   .question {
-    font-size: 30px;
+    font-size: 28px;
     font-weight: 600;
     text-align: center;
     margin: 26px 0;
@@ -124,15 +127,30 @@
     text-align: center;
   }
   .feedback {
-    text-align: center;
     min-height: 60px;
     margin: 18px 0 6px;
+    text-align: center;
   }
   .fb-mark { font-size: 26px; font-weight: 700; }
   .fb-mark.ok { color: var(--correct); }
   .fb-mark.ng { color: var(--wrong); }
-  .fb-answer { font-size: 17px; margin-top: 6px; color: var(--text); }
+  .fb-answer { font-size: 18px; margin-top: 8px; color: var(--text); }
   .fb-answer .lbl { color: var(--muted); font-size: 13px; }
+  .fb-extra {
+    text-align: left;
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-top: 14px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .fb-extra .row { display: flex; gap: 8px; margin: 2px 0; }
+  .fb-extra .tag {
+    color: var(--accent); font-size: 12px; font-weight: 600;
+    flex: 0 0 auto; padding-top: 2px;
+  }
+  .fb-extra .val { color: var(--text); }
 
   /* Result */
   .result-num { font-size: 46px; font-weight: 700; text-align: center; margin: 10px 0 2px; }
@@ -158,86 +176,124 @@
 
 <script>
 "use strict";
-const LS_KEY = "vocab_words_v1";
+const LS_WORDS = "vocab_words_v1";
+const LS_IDIOMS = "vocab_idioms_v1";
 const app = document.getElementById("app");
 
 let state = {
-  words: [],        // [{en, ja}]
+  items: [],        // [{en, ja, ex, memo}]
   mode: "ja2en",    // ja2en | en2ja
   round: 1,
-  queue: [],        // indices for this round (shuffled)
+  queue: [],
   pos: 0,
   wrongThisRound: [],
   answered: false,
-  lastResult: null,
 };
 
 // ---------- utils ----------
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
-
-function normalize(s){
-  return s.trim().toLowerCase().replace(/\s+/g," ");
-}
-// accepted answers separated by "/" ; exact (normalized) match
+function normalize(s){ return s.trim().toLowerCase().replace(/\s+/g," "); }
 function isCorrect(input, answer){
   const inp = normalize(input);
   return answer.split("/").some(a => normalize(a) === inp && inp.length>0);
 }
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function displayQ(q){ return q.split("/")[0]; }
 
+// words: "英語, 日本語"  (comma / 、 / tab)
 function parseWords(text){
   const out = [];
   text.split("\n").forEach(line=>{
     line = line.trim();
     if(!line) return;
-    let parts;
-    if(line.includes("\t")) parts = line.split("\t");
-    else parts = line.split(/[,、]/);
+    let parts = line.includes("\t") ? line.split("\t") : line.split(/[,、]/);
     if(parts.length < 2) return;
     const en = parts[0].trim();
     const ja = parts.slice(1).join(",").trim();
-    if(en && ja) out.push({en, ja});
+    if(en && ja) out.push({en, ja, ex:"", memo:""});
   });
   return out;
 }
 
-function saveWords(text){ localStorage.setItem(LS_KEY, text); }
-function loadWords(){ return localStorage.getItem(LS_KEY) || ""; }
+// idioms: "英語 | 日本語 | 例文 | メモ"  (pipe separated, ex & memo optional)
+function parseIdioms(text){
+  const out = [];
+  text.split("\n").forEach(line=>{
+    line = line.trim();
+    if(!line) return;
+    const parts = line.split("|").map(s=>s.trim());
+    if(parts.length < 2) return;
+    const en = parts[0], ja = parts[1];
+    const ex = parts[2] || "", memo = parts[3] || "";
+    if(en && ja) out.push({en, ja, ex, memo});
+  });
+  return out;
+}
 
 // ---------- screens ----------
 function renderSetup(){
-  const saved = loadWords();
+  const savedW = localStorage.getItem(LS_WORDS) || "";
+  const savedI = localStorage.getItem(LS_IDIOMS) || "";
+  const nW = parseWords(savedW).length;
+  const nI = parseIdioms(savedI).length;
+
   app.innerHTML = `
     <h1>単語テスト</h1>
+
     <div class="card">
-      <label>単語リスト（1行に「英語, 日本語」）</label>
-      <textarea id="ta" placeholder="apple, りんご&#10;run, 走る/駆ける&#10;beautiful, 美しい">${escapeHtml(saved)}</textarea>
-      <p class="hint">・カンマ（, / 、）またはタブ区切り<br>・答えが複数あるときは「/」で区切ると全部正解になります（例：走る/駆ける）<br>・内容は端末に保存され、次回も残ります</p>
-    </div>
-    <div class="card">
-      <label>出題方向を選んでスタート</label>
+      <p class="card-title">単語リスト</p>
+      <label>1行に「英語, 日本語」</label>
+      <textarea id="taW" placeholder="apple, りんご&#10;run, 走る/駆ける&#10;beautiful, 美しい">${escapeHtml(savedW)}</textarea>
+      <p class="hint">カンマ（, 、）またはタブ区切り。答えが複数あるときは「/」で区切ると全部正解（例：走る/駆ける）。</p>
       <div class="mode-group">
-        <button class="mode-btn" data-mode="ja2en">日本語 → 英語</button>
-        <button class="mode-btn" data-mode="en2ja">英語 → 日本語</button>
+        <button class="mode-btn" data-list="words" data-mode="ja2en">日本語 → 英語</button>
+        <button class="mode-btn" data-list="words" data-mode="en2ja">英語 → 日本語</button>
       </div>
+      <p class="count-note">登録：${nW}語</p>
+    </div>
+
+    <div class="card">
+      <p class="card-title">熟語リスト</p>
+      <label>1行に「英語 | 日本語 | 例文 | メモ」</label>
+      <textarea id="taI" placeholder="look forward to | ～を楽しみに待つ | I look forward to seeing you. | to のあとは名詞/動名詞&#10;put off | ～を延期する | Don't put off your homework.&#10;in charge of | ～を担当して">${escapeHtml(savedI)}</textarea>
+      <p class="hint">「|」（パイプ）区切り。英語・日本語は必須、例文・メモは書いた項目だけ表示されます（空欄なら非表示）。答えの複数正解は「/」でOK。</p>
+      <div class="mode-group">
+        <button class="mode-btn" data-list="idioms" data-mode="ja2en">日本語 → 英語</button>
+        <button class="mode-btn" data-list="idioms" data-mode="en2ja">英語 → 日本語</button>
+      </div>
+      <p class="count-note">登録：${nI}語</p>
     </div>
   `;
-  const ta = document.getElementById("ta");
-  ta.addEventListener("input", ()=> saveWords(ta.value));
+
+  const taW = document.getElementById("taW");
+  const taI = document.getElementById("taI");
+  taW.addEventListener("input", ()=> localStorage.setItem(LS_WORDS, taW.value));
+  taI.addEventListener("input", ()=> localStorage.setItem(LS_IDIOMS, taI.value));
+
   app.querySelectorAll(".mode-btn").forEach(b=>{
     b.addEventListener("click", ()=>{
-      const words = parseWords(ta.value);
-      if(words.length === 0){ alert("有効な単語が1つもありません。\n「英語, 日本語」の形式で入力してください。"); return; }
-      saveWords(ta.value);
-      startSession(words, b.dataset.mode);
+      const isWords = b.dataset.list === "words";
+      const text = isWords ? taW.value : taI.value;
+      const items = isWords ? parseWords(text) : parseIdioms(text);
+      if(items.length === 0){
+        alert(isWords
+          ? "有効な単語がありません。「英語, 日本語」の形式で入力してください。"
+          : "有効な熟語がありません。「英語 | 日本語 | 例文 | メモ」の形式で入力してください。");
+        return;
+      }
+      localStorage.setItem(isWords ? LS_WORDS : LS_IDIOMS, text);
+      startSession(items, b.dataset.mode);
     });
   });
 }
 
-function startSession(words, mode){
-  state.words = words;
+function startSession(items, mode){
+  state.items = items;
   state.mode = mode;
   state.round = 1;
-  startRound(words.map((_,i)=>i));
+  startRound(items.map((_,i)=>i));
 }
 
 function startRound(indices){
@@ -249,20 +305,18 @@ function startRound(indices){
 }
 
 function renderQuestion(){
-  const idx = state.queue[state.pos];
-  const w = state.words[idx];
+  const w = state.items[state.queue[state.pos]];
   const isJa2En = state.mode === "ja2en";
   const q = isJa2En ? w.ja : w.en;
   const dir = isJa2En ? "日本語 → 英語" : "英語 → 日本語";
   const total = state.queue.length;
-  const cur = state.pos + 1;
   const pct = Math.round((state.pos/total)*100);
   const ime = isJa2En ? "" : `lang="ja"`;
 
   app.innerHTML = `
     <div class="badge">${state.round}周目</div>
     <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-    <div class="meta-row"><span>${cur} / ${total}</span><span>間違い ${state.wrongThisRound.length}</span></div>
+    <div class="meta-row"><span>${state.pos+1} / ${total}</span><span>間違い ${state.wrongThisRound.length}</span></div>
     <div class="q-dir">${dir}</div>
     <div class="question">${escapeHtml(displayQ(q))}</div>
     <input type="text" id="ans" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" ${ime} placeholder="答えを入力">
@@ -272,42 +326,41 @@ function renderQuestion(){
   const inp = document.getElementById("ans");
   const btn = document.getElementById("submit");
   inp.focus();
-
-  const onSubmit = ()=>{
-    if(!state.answered) checkAnswer();
-    else nextQuestion();
-  };
+  const onSubmit = ()=>{ state.answered ? nextQuestion() : checkAnswer(); };
   btn.addEventListener("click", onSubmit);
   inp.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); onSubmit(); }});
 }
 
-// show first accepted answer as the question when answer field has "/"
-function displayQ(q){ return q.split("/")[0]; }
-
 function checkAnswer(){
-  const idx = state.queue[state.pos];
-  const w = state.words[idx];
+  const w = state.items[state.queue[state.pos]];
   const isJa2En = state.mode === "ja2en";
   const answer = isJa2En ? w.en : w.ja;
-  const input = document.getElementById("ans").value;
-  const ok = isCorrect(input, answer);
+  const ok = isCorrect(document.getElementById("ans").value, answer);
 
   state.answered = true;
-  if(!ok) state.wrongThisRound.push(idx);
+  if(!ok) state.wrongThisRound.push(state.queue[state.pos]);
 
   const inp = document.getElementById("ans");
   inp.disabled = true;
   inp.style.borderColor = ok ? "var(--correct)" : "var(--wrong)";
 
-  const fb = document.getElementById("fb");
-  fb.innerHTML = ok
-    ? `<div class="fb-mark ok">正解 ○</div>`
-    : `<div class="fb-mark ng">不正解 ×</div>
-       <div class="fb-answer"><span class="lbl">正解： </span>${escapeHtml(answer.split("/").join(" / "))}</div>`;
+  // extra info (example / memo) shown whenever present
+  let extra = "";
+  const rows = [];
+  if(w.ex) rows.push(`<div class="row"><span class="tag">例文</span><span class="val">${escapeHtml(w.ex)}</span></div>`);
+  if(w.memo) rows.push(`<div class="row"><span class="tag">メモ</span><span class="val">${escapeHtml(w.memo)}</span></div>`);
+  if(rows.length) extra = `<div class="fb-extra">${rows.join("")}</div>`;
+
+  const answerLine = ok
+    ? ""
+    : `<div class="fb-answer"><span class="lbl">正解： </span>${escapeHtml(answer.split("/").join(" / "))}</div>`;
+
+  document.getElementById("fb").innerHTML =
+    (ok ? `<div class="fb-mark ok">正解 ○</div>` : `<div class="fb-mark ng">不正解 ×</div>`)
+    + answerLine + extra;
 
   const btn = document.getElementById("submit");
-  const isLast = state.pos >= state.queue.length - 1;
-  btn.textContent = isLast ? "結果を見る（Enter）" : "次へ（Enter）";
+  btn.textContent = (state.pos >= state.queue.length-1) ? "結果を見る（Enter）" : "次へ（Enter）";
   btn.focus();
 }
 
@@ -323,8 +376,6 @@ function renderResult(){
   const wrong = state.wrongThisRound;
   const correct = total - wrong.length;
 
-  state.lastResult = { total, correct, wrong: wrong.slice() };
-
   if(wrong.length === 0){
     app.innerHTML = `
       <h1>単語テスト</h1>
@@ -333,15 +384,14 @@ function renderResult(){
         <div class="result-num">全問正解</div>
         <div class="result-sub">${state.round}周目 ・ ${total}問すべて正解！</div>
         <button class="btn-primary" id="again">最初に戻る</button>
-      </div>
-    `;
+      </div>`;
     document.getElementById("again").addEventListener("click", renderSetup);
     return;
   }
 
   const isJa2En = state.mode === "ja2en";
   const listHtml = wrong.map(i=>{
-    const w = state.words[i];
+    const w = state.items[i];
     const left = isJa2En ? w.ja : w.en;
     const right = isJa2En ? w.en : w.ja;
     return `<div class="wrong-item"><span class="en">${escapeHtml(displayQ(left))}</span><span class="ja">${escapeHtml(right.split("/").join(" / "))}</span></div>`;
@@ -355,28 +405,17 @@ function renderResult(){
       <div class="result-sub">間違い ${wrong.length}問</div>
     </div>
     <div class="card">
-      <label>間違えた単語（次の周で再出題）</label>
+      <label>間違えた問題（次の周で再出題）</label>
       <div class="wrong-list">${listHtml}</div>
     </div>
     <button class="btn-primary" id="next">${state.round+1}周目へ（間違いのみ）</button>
     <div class="btn-row">
       <button class="btn-ghost" id="restart">同じ問題を最初から</button>
-      <button class="btn-ghost" id="home">単語設定に戻る</button>
-    </div>
-  `;
-  document.getElementById("next").addEventListener("click", ()=>{
-    state.round++;
-    startRound(wrong.slice());
-  });
-  document.getElementById("restart").addEventListener("click", ()=>{
-    state.round = 1;
-    startRound(state.words.map((_,i)=>i));
-  });
+      <button class="btn-ghost" id="home">リスト設定に戻る</button>
+    </div>`;
+  document.getElementById("next").addEventListener("click", ()=>{ state.round++; startRound(wrong.slice()); });
+  document.getElementById("restart").addEventListener("click", ()=>{ state.round=1; startRound(state.items.map((_,i)=>i)); });
   document.getElementById("home").addEventListener("click", renderSetup);
-}
-
-function escapeHtml(s){
-  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
 renderSetup();
