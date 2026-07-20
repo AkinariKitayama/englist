@@ -217,13 +217,18 @@ function parseWords(text){
   return out;
 }
 
-// idioms: "英語 | 日本語 | 例文 | メモ"  (pipe separated, ex & memo optional)
+// idioms: "英語 | 日本語 | 例文 | メモ"  (pipe or comma separated, ex & memo optional)
 function parseIdioms(text){
   const out = [];
   text.split("\n").forEach(line=>{
     line = line.trim();
     if(!line) return;
-    const parts = line.split("|").map(s=>s.trim());
+    // pipe があればパイプ優先、なければカンマ（, 、）／タブで区切る
+    let parts;
+    if(line.includes("|")) parts = line.split("|");
+    else if(line.includes("\t")) parts = line.split("\t");
+    else parts = line.split(/[,、]/);
+    parts = parts.map(s=>s.trim());
     if(parts.length < 2) return;
     const en = parts[0], ja = parts[1];
     const ex = parts[2] || "", memo = parts[3] || "";
@@ -256,9 +261,9 @@ function renderSetup(){
 
     <div class="card">
       <p class="card-title">熟語リスト</p>
-      <label>1行に「英語 | 日本語 | 例文 | メモ」</label>
-      <textarea id="taI" placeholder="look forward to | ～を楽しみに待つ | I look forward to seeing you. | to のあとは名詞/動名詞&#10;put off | ～を延期する | Don't put off your homework.&#10;in charge of | ～を担当して">${escapeHtml(savedI)}</textarea>
-      <p class="hint">「|」（パイプ）区切り。英語・日本語は必須、例文・メモは書いた項目だけ表示されます（空欄なら非表示）。答えの複数正解は「/」でOK。</p>
+      <label>1行に「英語, 日本語, 例文, メモ」</label>
+      <textarea id="taI" placeholder="look forward to, ～を楽しみに待つ, I look forward to seeing you., to のあとは名詞/動名詞&#10;put off, ～を延期する, Don't put off your homework.&#10;in charge of, ～を担当して">${escapeHtml(savedI)}</textarea>
+      <p class="hint">カンマ（, 、）区切り。英語・日本語は必須、例文・メモは書いた項目だけ表示されます（空欄なら非表示）。例文などにカンマを含めたいときは「|」（パイプ）区切りも使えます。答えの複数正解は「/」でOK。</p>
       <div class="mode-group">
         <button class="mode-btn" data-list="idioms" data-mode="ja2en">日本語 → 英語</button>
         <button class="mode-btn" data-list="idioms" data-mode="en2ja">英語 → 日本語</button>
