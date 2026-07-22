@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>単語テスト</title>
+<title>単語・熟語テスト</title>
 <style>
   :root {
     --bg: #16181d;
@@ -25,150 +25,102 @@
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  #app {
-    max-width: 560px;
-    margin: 0 auto;
-    padding: 20px 18px 40px;
-    min-height: 100vh;
-  }
-  h1 {
-    font-size: 20px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    margin: 8px 0 20px;
-    text-align: center;
-    color: var(--text);
-  }
+  #app { max-width: 560px; margin: 0 auto; padding: 20px 18px 40px; min-height: 100vh; }
+  h1 { font-size: 20px; font-weight: 600; letter-spacing: 0.04em; margin: 8px 0 20px; text-align: center; }
   .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 20px 18px;
-    margin-bottom: 16px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px 18px; margin-bottom: 16px;
   }
+  .card.feature { border-color: #3d4a63; background: linear-gradient(180deg,#212736,#1e2128); }
   .card-title { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
+  .card-title .badge-inline {
+    font-size: 10px; font-weight: 600; color: var(--accent);
+    border: 1px solid var(--accent); border-radius: 99px; padding: 2px 8px; margin-left: 8px;
+    vertical-align: 2px; letter-spacing: .04em;
+  }
   label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 8px; }
   textarea {
-    width: 100%;
-    min-height: 150px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    color: var(--text);
-    padding: 12px;
-    font-size: 15px;
-    font-family: "SF Mono", Menlo, monospace;
-    resize: vertical;
-    line-height: 1.6;
+    width: 100%; min-height: 150px; background: var(--bg);
+    border: 1px solid var(--border); border-radius: 10px; color: var(--text);
+    padding: 12px; font-size: 15px; font-family: "SF Mono", Menlo, monospace;
+    resize: vertical; line-height: 1.6;
   }
   textarea:focus, input:focus { outline: none; border-color: var(--accent); }
   .hint { font-size: 12px; color: var(--muted); margin: 8px 0 14px; line-height: 1.6; }
   button {
-    font-family: inherit;
-    font-size: 16px;
-    font-weight: 600;
-    border: none;
-    border-radius: 10px;
-    padding: 14px 18px;
-    cursor: pointer;
-    transition: background 0.15s, opacity 0.15s;
+    font-family: inherit; font-size: 16px; font-weight: 600; border: none;
+    border-radius: 10px; padding: 14px 18px; cursor: pointer;
+    transition: background 0.15s, opacity 0.15s, border-color .15s;
   }
   .btn-primary { background: var(--accent); color: #10131a; width: 100%; }
   .btn-primary:active { opacity: 0.8; }
-  .btn-ghost {
-    background: var(--surface-2); color: var(--text);
-    border: 1px solid var(--border);
-  }
+  .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
   .btn-row { display: flex; gap: 10px; margin-top: 14px; }
   .btn-row button { flex: 1; }
 
   .mode-group { display: flex; gap: 10px; }
   .mode-btn {
-    flex: 1;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 15px 8px;
-    border-radius: 12px;
-    font-size: 15px;
-    font-weight: 600;
+    flex: 1; background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text); padding: 15px 8px; border-radius: 12px; font-size: 15px; font-weight: 600;
   }
   .mode-btn:active { border-color: var(--accent); }
   .mode-btn:disabled { opacity: 0.4; }
   .count-note { font-size: 12px; color: var(--muted); margin: 10px 0 0; text-align: right; }
 
+  /* unit chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .chip {
+    font-size: 13px; font-weight: 600; padding: 9px 13px; border-radius: 99px;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .chip.on { background: rgba(110,168,254,.16); border-color: var(--accent); color: var(--accent); }
+  .chip.all { letter-spacing: .02em; }
+
   /* Quiz */
-  .progress-bar {
-    height: 5px; background: var(--surface-2);
-    border-radius: 3px; overflow: hidden; margin-bottom: 6px;
+  .progress-bar { height: 5px; background: var(--surface-2); border-radius: 3px; overflow: hidden; margin-bottom: 6px; }
+  .progress-fill { height: 100%; background: var(--accent); transition: width .2s; }
+  .meta-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+  .badge {
+    display: inline-block; font-size: 12px; font-weight: 600; color: var(--accent);
+    border: 1px solid var(--accent); border-radius: 99px; padding: 3px 12px; margin-bottom: 12px;
   }
-  .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.25s; }
-  .meta-row {
-    display: flex; justify-content: space-between;
-    font-size: 12px; color: var(--muted); margin-bottom: 22px;
-  }
+  .q-dir { font-size: 12px; color: var(--muted); text-align: center; margin-bottom: 10px; letter-spacing: .06em; }
   .question {
-    font-size: 28px;
-    font-weight: 600;
-    text-align: center;
-    margin: 26px 0;
-    line-height: 1.4;
-    word-break: break-word;
+    font-size: 26px; font-weight: 600; text-align: center; line-height: 1.45;
+    margin: 0 0 22px; padding: 0 4px; word-break: break-word;
   }
-  .q-dir { text-align: center; font-size: 12px; color: var(--muted); letter-spacing: 0.08em; margin-bottom: 4px; }
   input[type=text] {
-    width: 100%;
-    background: var(--bg);
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
-    color: var(--text);
-    padding: 16px;
-    font-size: 20px;
-    text-align: center;
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; color: var(--text); padding: 15px 14px; font-size: 17px;
+    font-family: inherit; margin-bottom: 14px;
   }
-  .feedback {
-    min-height: 60px;
-    margin: 18px 0 6px;
-    text-align: center;
-  }
-  .fb-mark { font-size: 26px; font-weight: 700; }
+  .feedback { min-height: 10px; margin-bottom: 14px; }
+  .fb-mark { font-size: 17px; font-weight: 700; text-align: center; margin-bottom: 10px; }
   .fb-mark.ok { color: var(--correct); }
   .fb-mark.ng { color: var(--wrong); }
-  .fb-answer { font-size: 18px; margin-top: 8px; color: var(--text); }
-  .fb-answer .lbl { color: var(--muted); font-size: 13px; }
-  .fb-extra {
-    text-align: left;
-    background: var(--surface-2);
-    border-radius: 10px;
-    padding: 12px 14px;
-    margin-top: 14px;
-    font-size: 14px;
-    line-height: 1.6;
+  .fb-answer {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; font-size: 16px; line-height: 1.5; margin-bottom: 10px;
   }
-  .fb-extra .row { display: flex; gap: 8px; margin: 2px 0; }
-  .fb-extra .tag {
-    color: var(--accent); font-size: 12px; font-weight: 600;
-    flex: 0 0 auto; padding-top: 2px;
-  }
+  .fb-answer .lbl { color: var(--muted); font-size: 12px; }
+  .fb-extra { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .fb-extra .row { display: flex; gap: 10px; font-size: 13px; line-height: 1.6; }
+  .fb-extra .row + .row { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+  .fb-extra .tag { flex: none; color: var(--muted); font-size: 11px; padding-top: 2px; min-width: 30px; }
   .fb-extra .val { color: var(--text); }
 
-  /* Result */
-  .result-num { font-size: 46px; font-weight: 700; text-align: center; margin: 10px 0 2px; }
-  .result-sub { text-align: center; color: var(--muted); margin-bottom: 20px; }
-  .wrong-list { margin-top: 8px; }
+  .center { text-align: center; }
+  .cleared { font-size: 42px; margin-bottom: 6px; }
+  .result-num { font-size: 34px; font-weight: 700; margin: 6px 0; }
+  .result-sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+  .wrong-list { max-height: 300px; overflow-y: auto; }
   .wrong-item {
     display: flex; justify-content: space-between; gap: 12px;
-    padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 15px;
+    padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px;
   }
   .wrong-item:last-child { border-bottom: none; }
-  .wrong-item .en { color: var(--text); }
+  .wrong-item .en { font-weight: 600; }
   .wrong-item .ja { color: var(--muted); text-align: right; }
-  .badge {
-    display: inline-block; background: var(--surface-2); color: var(--muted);
-    font-size: 12px; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px;
-  }
-  .center { text-align: center; }
-  .cleared { font-size: 40px; text-align:center; margin: 14px 0 4px; }
 </style>
 </head>
 <body>
@@ -176,54 +128,255 @@
 
 <script>
 "use strict";
+
+/* ============================================================
+   組み込み熟語データ（ワーク Unit 1–6 ＋ 授業で扱った重要表現）
+   u: ユニット / en: 英語 / ja: 日本語（/ で別解） / ex: 例文 / m: メモ
+   ============================================================ */
+const PRESET = [
+/* ---------- Unit 1 品詞 ---------- */
+{u:1,en:"equip A with B",ja:"AにBを装備する",ex:"Every car must be equipped with seat belts.",m:"受動態 be equipped with が頻出"},
+{u:1,en:"be equipped with A",ja:"Aを備えている/Aが備え付けられている",ex:"This room is equipped with air conditioning.",m:"能動態の with がそのまま残る"},
+{u:1,en:"move to A",ja:"Aに引っ越す",ex:"The Browns moved to Boston last month.",m:"地名には to、建物には into"},
+{u:1,en:"retire from A",ja:"Aを退職する",ex:"She retired from the company at the age of 65.",m:"自動詞なので from が必要"},
+{u:1,en:"tell A of B",ja:"AにBについて話す",ex:"Lisa told me of the party.",m:"tell A about B も可。tell to me は誤り"},
+{u:1,en:"at the age of A",ja:"A歳のときに",ex:"He retired at the age of 60.",m:""},
+{u:1,en:"take off A",ja:"Aを脱ぐ",ex:"I took off my dirty clothes.",m:"自動詞なら「離陸する」。代名詞は take it off"},
+{u:1,en:"put A in B",ja:"AをBに入れる",ex:"I put them in the laundry hamper.",m:""},
+{u:1,en:"do the laundry",ja:"洗濯をする",ex:"He took advantage of the good weather to do the laundry.",m:"the を落とさない"},
+{u:1,en:"without doing",ja:"〜せずに",ex:"She left without saying goodbye to me.",m:"前置詞の後ろは動名詞"},
+{u:1,en:"be slow to do",ja:"〜するのが遅い",ex:"The government is slow to recognize a change.",m:""},
+{u:1,en:"of great importance",ja:"非常に重要な",ex:"Learning grammar is of great importance.",m:"〈of＋抽象名詞〉＝形容詞。＝very important"},
+{u:1,en:"with accuracy",ja:"正確に",ex:"They measured it with surprising accuracy.",m:"〈with＋抽象名詞〉＝副詞。＝accurately"},
+{u:1,en:"in advance",ja:"前もって、事前に",ex:"You must make reservations in advance.",m:""},
+{u:1,en:"make a reservation",ja:"予約する",ex:"Make reservations and payments in advance.",m:"make は他動詞。目的語は名詞"},
+{u:1,en:"how to do",ja:"〜の仕方/どうやって〜するか",ex:"Do you know how to cook this fish?",m:"名詞のカタマリになる"},
+
+/* ---------- Unit 2 動詞（自動詞・他動詞） ---------- */
+{u:2,en:"ahead of schedule",ja:"予定より早く",ex:"The project is running one week ahead of schedule.",m:"差の量は前に置く。逆は behind schedule"},
+{u:2,en:"be interested in doing",ja:"〜することに興味がある",ex:"Would you be interested in supporting the homeless?",m:"in は前置詞。後ろは動名詞"},
+{u:2,en:"thanks to A",ja:"Aのおかげで",ex:"Thanks to the scholarship, I was able to finish college.",m:"皮肉で「〜のせいで」にも使う"},
+{u:2,en:"would like to do",ja:"〜したい",ex:"What would you like to have for breakfast?",m:"want to do の丁寧な言い方"},
+{u:2,en:"be able to do",ja:"〜できる",ex:"I was able to finish college.",m:""},
+{u:2,en:"make it a rule to do",ja:"〜することにしている/〜を習慣にしている",ex:"She makes it a rule to take a shower in the morning.",m:"it は形式目的語。第5文型"},
+{u:2,en:"give A the impression that ...",ja:"Aに…という印象を与える",ex:"He gives us the impression that he is still dependent on his parents.",m:"同格の that"},
+{u:2,en:"be dependent on A",ja:"Aに頼っている",ex:"He is still dependent on his parents.",m:"on を落とさない"},
+{u:2,en:"graduate from A",ja:"Aを卒業する",ex:"He graduated from Brown University in 2017.",m:"自動詞。日本語が「を」でも from が要る"},
+{u:2,en:"reply to A",ja:"Aに返信する/Aに答える",ex:"You shouldn't reply to email messages from unknown senders.",m:"自動詞"},
+{u:2,en:"belong to A",ja:"Aに所属する/Aのものである",ex:"This bag belongs to me.",m:"自動詞。進行形にできない"},
+{u:2,en:"listen to A",ja:"Aを聞く",ex:"I always listen to my digital music player.",m:"自動詞。hear は他動詞"},
+{u:2,en:"object to A",ja:"Aに反対する",ex:"They strongly object to the construction of a new airport.",m:"to の後ろは名詞か動名詞"},
+{u:2,en:"apologize to A",ja:"A（人）に謝る",ex:"I apologized to my boss.",m:"人には to"},
+{u:2,en:"apologize for A",ja:"A（行為）を謝る",ex:"I apologized for being late.",m:"行為には for"},
+{u:2,en:"arrive at A",ja:"A（地点）に到着する",ex:"We arrived at Narita Airport at nightfall.",m:"arrive to は誤り。広い場所は arrive in"},
+{u:2,en:"arrive in A",ja:"A（国・都市）に到着する",ex:"She arrived in Canada last week.",m:""},
+{u:2,en:"get to A",ja:"Aに着く",ex:"What time did you get to the office?",m:"自動詞なので to が必要"},
+{u:2,en:"reach A",ja:"Aに到着する/Aに達する",ex:"We reached the village before nightfall.",m:"他動詞。前置詞は不要"},
+{u:2,en:"attend A",ja:"Aに出席する",ex:"Over 200 people attended the ceremony.",m:"他動詞。attend to は「世話をする」"},
+{u:2,en:"discuss A",ja:"Aについて話し合う",ex:"We discussed the problem for an hour.",m:"他動詞。about は付けない"},
+{u:2,en:"marry A",ja:"Aと結婚する",ex:"She married a doctor last year.",m:"他動詞。with は付けない"},
+{u:2,en:"be married to A",ja:"Aと結婚している",ex:"They have been married for ten years.",m:"状態を表すときは to"},
+{u:2,en:"resemble A",ja:"Aに似ている",ex:"I resemble my sister in looks but not in character.",m:"他動詞"},
+{u:2,en:"approach A",ja:"Aに近づく",ex:"A big typhoon is approaching Okinawa.",m:"他動詞"},
+{u:2,en:"enter A",ja:"Aに入る",ex:"Don't enter the room without knocking.",m:"他動詞"},
+{u:2,en:"include A",ja:"Aを含む",ex:"The price includes tax.",m:"他動詞。受動態は be included in"},
+{u:2,en:"in person",ja:"直接、じかに",ex:"I can't attend the ceremony in person.",m:""},
+{u:2,en:"run A",ja:"Aを経営する",ex:"She runs a beauty parlor in Los Angeles.",m:"他動詞のときは「経営する」"},
+{u:2,en:"to a great extent",ja:"大いに、かなりの程度まで",ex:"Japan should open its markets to a great extent.",m:""},
+{u:2,en:"It's time for A to do",ja:"Aが〜する時間だ",ex:"I think it's time for you to go to bed.",m:"for A は不定詞の意味上の主語"},
+{u:2,en:"go to bed",ja:"寝る",ex:"You get up in the morning and you go to bed at night.",m:""},
+{u:2,en:"get up",ja:"起きる",ex:"I got up at six every morning when I was young.",m:""},
+{u:2,en:"save up",ja:"貯金する",ex:"You will have to save up if you want to go there.",m:""},
+{u:2,en:"the homeless",ja:"ホームレスの人々",ex:"Would you be interested in supporting the homeless?",m:"〈the＋形容詞〉＝〜な人々"},
+
+/* ---------- Unit 3 句動詞 ---------- */
+{u:3,en:"give up A",ja:"Aをあきらめる/Aを譲る/Aを手放す",ex:"Ken gives up his seat to older people on the train.",m:"〈動詞＋副詞〉他動詞型"},
+{u:3,en:"move into A",ja:"Aに引っ越す/Aに入居する",ex:"Our company is moving into a new building soon.",m:"建物には into、地名には to"},
+{u:3,en:"look down on A",ja:"Aを軽蔑する/Aを見下す",ex:"Don't look down on people, whatever the reason.",m:"〈動詞＋副詞＋前置詞〉型"},
+{u:3,en:"look up to A",ja:"Aを尊敬する",ex:"I look up to my grandfather.",m:"look down on の反対"},
+{u:3,en:"pretend to do",ja:"〜するふりをする",ex:"I pretended not to notice the figure in the doorway.",m:"否定は not を to の直前に"},
+{u:3,en:"break down",ja:"故障する",ex:"My car broke down on the way home.",m:"自動詞型。目的語を取らない"},
+{u:3,en:"call out",ja:"叫ぶ",ex:"I called out, but there was no answer.",m:"自動詞型"},
+{u:3,en:"show up",ja:"姿を見せる/現れる",ex:"Only five people showed up for the meeting.",m:"自動詞型"},
+{u:3,en:"look out",ja:"気をつける",ex:"Look out! There's a car coming.",m:"自動詞型"},
+{u:3,en:"bring about A",ja:"Aを引き起こす/Aをもたらす",ex:"The new law brought about big changes.",m:""},
+{u:3,en:"come across A",ja:"Aに偶然出会う",ex:"I came across an interesting book in a bookstore.",m:""},
+{u:3,en:"consist in A",ja:"Aにある（本質が）",ex:"Happiness consists in contentment.",m:"consist of と区別"},
+{u:3,en:"consist of A",ja:"Aから成る",ex:"The team consists of ten members.",m:"consist in と区別"},
+{u:3,en:"deal with A",ja:"Aを扱う/Aに対処する",ex:"Geology deals with the origin of the earth.",m:""},
+{u:3,en:"look for A",ja:"Aをさがす",ex:"My father is always looking for his reading glasses.",m:"前置詞型なので分離できない"},
+{u:3,en:"look into A",ja:"Aを調査する/Aを詳しく調べる",ex:"The police are looking into the accident.",m:"look for（さがす）と区別"},
+{u:3,en:"look over A",ja:"Aに目を通す/Aを点検する",ex:"The tax agent looked over my tax form.",m:"overlook（見落とす）とは別"},
+{u:3,en:"make out A",ja:"Aを判読する/Aを見分ける",ex:"I can't make it out.",m:"代名詞は間に挟む"},
+{u:3,en:"put up with A",ja:"Aに耐える/Aを我慢する",ex:"I can no longer put up with her rude behavior.",m:"3語で1つの他動詞"},
+{u:3,en:"take advantage of A",ja:"Aを利用する",ex:"He took advantage of the good weather to do the laundry.",m:""},
+{u:3,en:"make good use of A",ja:"Aを十分に活用する",ex:"Making good use of your dictionary is important.",m:"use は名詞"},
+{u:3,en:"go up to A",ja:"Aのところへ行く/Aに近づく",ex:"Jack went up to the window and bought some stamps.",m:""},
+{u:3,en:"bring up A",ja:"Aを育てる",ex:"The children were brought up as Americans.",m:"他動詞。受動態にできる"},
+{u:3,en:"grow up",ja:"育つ/成長する",ex:"He grew up in a small town.",m:"自動詞。受動態にできない"},
+{u:3,en:"put off A",ja:"Aを延期する",ex:"Don't put it off until tomorrow.",m:"代名詞は間に挟む"},
+{u:3,en:"hand in A",ja:"Aを提出する",ex:"Hand in your report by Friday.",m:"hand your report in も可"},
+{u:3,en:"no longer",ja:"もはや〜ない",ex:"She no longer lives here.",m:"＝not ... any longer。時間の長短ではない"},
+{u:3,en:"so ... that ~",ja:"とても…なので〜",ex:"The handwriting is so poor that I can't make it out.",m:"that は省略されることが多い"},
+{u:3,en:"all by oneself",ja:"たった一人で/独力で",ex:"It's boring to stay at home all by myself.",m:"3語でひとカタマリ"},
+{u:3,en:"another",ja:"また別の/もう一つの",ex:"Another day has gone by.",m:"an＋other。「ほとんどの」ではない"},
+{u:3,en:"be always doing",ja:"いつも〜してばかりいる",ex:"My father is always looking for his glasses.",m:"あきれ・非難のニュアンス"},
+{u:3,en:"with A ＋ 状態",ja:"Aが〜の状態で（付帯状況）",ex:"Don't speak with your hands in your pockets.",m:"with his legs crossed なども同型"},
+{u:3,en:"establish A",ja:"Aを設立する/Aを設置する",ex:"The government established a committee.",m:""},
+{u:3,en:"refuse A",ja:"Aを断る/Aを拒む",ex:"She never refuses a date with a football player.",m:""},
+
+/* ---------- Unit 4 時制 ---------- */
+{u:4,en:"donate A to B",ja:"AをBに寄付する",ex:"I donated money to the refugee fund.",m:"to が必要"},
+{u:4,en:"go on a trip",ja:"旅行に出かける",ex:"My parents are going on a trip to the west coast.",m:"a を落とさない"},
+{u:4,en:"as long as ...",ja:"…さえすれば/…する限り",ex:"Any kind of drink will do as long as it is cold.",m:"接続詞。中の動詞は未来でも現在形"},
+{u:4,en:"as soon as ...",ja:"…するとすぐに",ex:"I'll call you as soon as a table is available.",m:"接続詞。中の動詞は未来でも現在形"},
+{u:4,en:"Shall I ...?",ja:"（私が）〜しましょうか",ex:"Shall I help you with the dishes?",m:"申し出"},
+{u:4,en:"Shall we ...?",ja:"（一緒に）〜しませんか",ex:"Shall we go for a walk?",m:"提案。＝Let's ..."},
+{u:4,en:"help A with B",ja:"AのBを手伝う",ex:"Shall I help you with the dishes?",m:"with が必要"},
+{u:4,en:"go for a walk",ja:"散歩に行く",ex:"Shall we go for a walk?",m:"a を落とさない"},
+{u:4,en:"be supposed to do",ja:"〜することになっている/〜すべきだ",ex:"You're supposed to wear a helmet here.",m:"驚き・抗議の口調にも使う"},
+{u:4,en:"prefer to do",ja:"〜する方を好む",ex:"I thought he might prefer to eat indoors.",m:""},
+{u:4,en:"prefer A to B",ja:"BよりAの方を好む",ex:"I prefer coffee to tea.",m:"この to は前置詞。後ろは名詞か動名詞"},
+{u:4,en:"prefer to do rather than do",ja:"〜するより〜する方を好む",ex:"I prefer to live in a big city rather than in the country.",m:"to不定詞なら rather than"},
+{u:4,en:"break out",ja:"（戦争・火事などが）起こる/勃発する",ex:"The Gulf War broke out in 1990.",m:"break down（故障する）と区別"},
+{u:4,en:"go swimming",ja:"泳ぎに行く",ex:"I often went swimming in the sea last summer.",m:""},
+{u:4,en:"take off A（衣類）",ja:"（靴・服）を脱ぐ",ex:"You are supposed to take your shoes off.",m:"take your shoes off の語順も可"},
+{u:4,en:"be conducted",ja:"（調査などが）行われる",ex:"The survey was conducted last month.",m:"conduct は他動詞"},
+{u:4,en:"yield A",ja:"（結果など）Aを生む/Aをもたらす",ex:"The two studies yielded conflicting results.",m:"他動詞"},
+{u:4,en:"be stored",ja:"保管されている",ex:"As long as the matter is stored properly, it is safe.",m:""},
+{u:4,en:"a portion of A",ja:"Aの一部",ex:"The museum donates a portion of the proceeds.",m:""},
+
+/* ---------- Unit 5 進行形・完了形 ---------- */
+{u:5,en:"at the beginning of A",ja:"Aの初めに",ex:"She left for Canada at the beginning of April.",m:"the を落とさない。逆は at the end of A"},
+{u:5,en:"at the end of A",ja:"Aの終わりに",ex:"We'll meet at the end of the month.",m:""},
+{u:5,en:"leave for A",ja:"Aへ向けて出発する",ex:"She left for Canada.",m:"leave A（Aを去る）と区別"},
+{u:5,en:"by the time ...",ja:"…するころまでには",ex:"Dinner will be ready by the time you get home.",m:"接続詞。中の動詞は未来でも現在形"},
+{u:5,en:"get home",ja:"家に着く",ex:"Get home safely.",m:"home は副詞なので前置詞は不要"},
+{u:5,en:"finish doing",ja:"〜し終える",ex:"Have you finished writing the report?",m:"後ろは動名詞。finish to do は誤り"},
+{u:5,en:"help A do",ja:"Aが〜するのを手伝う",ex:"He helped his nephew get a job.",m:"後ろの動詞は原形"},
+{u:5,en:"call on A",ja:"Aを訪ねる",ex:"I called on my aunt yesterday.",m:"call A（電話する）と区別"},
+{u:5,en:"fall asleep",ja:"眠りに落ちる/寝入る",ex:"I fell asleep during the movie.",m:""},
+{u:5,en:"for the past three weeks",ja:"ここ3週間ずっと",ex:"There has been no rain for the past three weeks.",m:"現在完了と一緒に使う"},
+{u:5,en:"have trouble with A",ja:"Aで苦労する/Aがうまくいかない",ex:"I'm having trouble with the first sentence.",m:"この have は進行形にできる"},
+{u:5,en:"a page turner",ja:"ページをどんどんめくりたくなる面白い本",ex:"You should write a page turner.",m:""},
+{u:5,en:"sweep A off A's feet",ja:"Aを夢中にさせる",ex:"His speech swept the audience off their feet.",m:""},
+{u:5,en:"at least",ja:"少なくとも",ex:"You should master at least one foreign language.",m:"修飾する数詞の直前に置く"},
+{u:5,en:"be paid by the hour",ja:"時間給で支払われる",ex:"Part-time workers are paid by the hour.",m:"〈by the＋単位〉"},
+{u:5,en:"host A",ja:"Aを開催する/Aを主催する",ex:"The library is hosting a traveling exhibit.",m:""},
+{u:5,en:"obtain A",ja:"Aを得る/Aを手に入れる",ex:"You will have obtained a lot of ideas.",m:""},
+{u:5,en:"receive approval",ja:"認可を受ける",ex:"Green Air has received approval to perform daily flights.",m:""},
+{u:5,en:"be being fixed",ja:"修理されている最中だ",ex:"The elevators in the lobby are being fixed.",m:"受動態の進行形〈be being＋過去分詞〉"},
+{u:5,en:"time flies",ja:"時が経つのは早い",ex:"I don't know where the time goes.",m:"関連表現"},
+
+/* ---------- Unit 6 名詞・冠詞 ---------- */
+{u:6,en:"change A into B",ja:"AをBに変える",ex:"The magician changed the paper into money.",m:"into が必要"},
+{u:6,en:"plan to do",ja:"〜する予定である",ex:"I'm planning to go there tomorrow.",m:"後ろは to不定詞"},
+{u:6,en:"provide A with B",ja:"AにBを提供する",ex:"The hotel provides guests with free Wi-Fi.",m:"＝provide B to A（語順が逆）"},
+{u:6,en:"say that ...",ja:"…と書いてある",ex:"The paper says that there was a flood in Italy.",m:"新聞・看板など物も主語になれる"},
+{u:6,en:"take place",ja:"行われる/開催される",ex:"The opening ceremony will take place outdoors.",m:"慣用表現なので無冠詞"},
+{u:6,en:"by bus",ja:"バスで",ex:"I usually come to school by bus.",m:"交通・通信手段は無冠詞"},
+{u:6,en:"by email",ja:"メールで",ex:"Please contact me by email.",m:"無冠詞"},
+{u:6,en:"three times a day",ja:"1日に3回",ex:"You should take this medicine three times a day.",m:"a＝〜につき（per）"},
+{u:6,en:"once a week",ja:"週に1回",ex:"He goes there once a week.",m:"a＝per"},
+{u:6,en:"by the hour",ja:"時間単位で",ex:"They are paid by the hour.",m:"〈by the＋単位〉。a day と区別"},
+{u:6,en:"pat A on the back",ja:"Aの背中をポンとたたく",ex:"The coach patted me on the back.",m:"体の部分は the。my back は誤り"},
+{u:6,en:"hit A on the head",ja:"Aの頭をたたく",ex:"I hit you on the head.",m:"〈動詞＋人＋on the＋部位〉"},
+{u:6,en:"catch A by the arm",ja:"Aの腕をつかむ",ex:"He caught me by the arm.",m:"同型"},
+{u:6,en:"look A in the eye",ja:"Aの目を見る",ex:"Look me in the eye.",m:"同型"},
+{u:6,en:"call off A",ja:"Aを中止する",ex:"We called off the picnic.",m:"called the picnic off も可"},
+{u:6,en:"begin to do",ja:"〜し始める",ex:"It began to rain very hard.",m:"rain は動詞。rainy は形容詞"},
+{u:6,en:"face to face",ja:"面と向かって",ex:"I prefer talking face to face.",m:"2つの名詞の対句なので無冠詞"},
+{u:6,en:"from head to toe",ja:"頭からつま先まで/完全に",ex:"He was dressed in black from head to toe.",m:"対句なので無冠詞"},
+{u:6,en:"hand in hand",ja:"手をつないで",ex:"They walked hand in hand.",m:"対句なので無冠詞"},
+{u:6,en:"a small amount of A",ja:"少量のA",ex:"Add a small amount of salt.",m:"数えられない名詞に使う"},
+{u:6,en:"watch TV",ja:"テレビを見る",ex:"I watch TV after dinner.",m:"抽象的な機能なので無冠詞"},
+{u:6,en:"be elected A",ja:"Aに選ばれる",ex:"She was elected captain of the team.",m:"官職が補語のときは無冠詞"},
+{u:6,en:"draw A silver",ja:"Aを銀色に描く",ex:"Kids usually draw the moon silver.",m:"第5文型"},
+{u:6,en:"be faithful to A",ja:"Aに忠実である",ex:"Dogs are faithful animals.",m:""},
+{u:6,en:"there is / there was",ja:"〜がある/〜があった",ex:"There was a big fire near my house last night.",m:"「洪水があった」は There was a flood"},
+{u:6,en:"outdoors",ja:"屋外で",ex:"The ceremony will take place outdoors.",m:"副詞なので前置詞は不要"},
+{u:6,en:"indoors",ja:"屋内で",ex:"He might prefer to eat indoors.",m:"副詞なので前置詞は不要"}
+];
+
+/* ============================================================ */
+
 const LS_WORDS = "vocab_words_v1";
 const LS_IDIOMS = "vocab_idioms_v1";
+const LS_UNITS = "vocab_units_v1";
 const app = document.getElementById("app");
 
-let state = {
-  items: [],        // [{en, ja, ex, memo}]
-  mode: "ja2en",    // ja2en | en2ja
-  round: 1,
-  queue: [],
-  pos: 0,
-  wrongThisRound: [],
-  answered: false,
+/* localStorage が使えない環境でも動くようにラップ */
+const mem = {};
+const store = {
+  get(k){ try { const v = localStorage.getItem(k); return v===null ? (mem[k]||null) : v; } catch(e){ return mem[k]||null; } },
+  set(k,v){ mem[k]=v; try { localStorage.setItem(k,v); } catch(e){} }
 };
+
+let state = {
+  items: [], mode: "ja2en", round: 1,
+  queue: [], pos: 0, wrongThisRound: [], answered: false,
+  source: "preset"
+};
+let selUnits = (function(){
+  const s = store.get(LS_UNITS);
+  if(!s) return [1,2,3,4,5,6];
+  try { const a = JSON.parse(s); return Array.isArray(a) && a.length ? a : [1,2,3,4,5,6]; }
+  catch(e){ return [1,2,3,4,5,6]; }
+})();
 
 // ---------- utils ----------
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
-function normalize(s){ return s.trim().toLowerCase().replace(/\s+/g," "); }
+
+/* A / B / one's などのプレースホルダを外した形も正解にする */
+function expand(ans){
+  const out = [];
+  ans.split("/").forEach(a=>{
+    a = a.trim(); if(!a) return;
+    out.push(a);
+    const noAB = a.replace(/\bA's\b/g," ").replace(/\b[AB]\b/g," ");
+    if(noAB !== a) out.push(noAB);
+    if(/one's/.test(a)){
+      ["my","your","his","her","their",""].forEach(p=>out.push(a.replace(/one's/g,p)));
+    }
+    if(/oneself/.test(a)){
+      ["myself","yourself","himself","herself","themselves"].forEach(p=>out.push(a.replace(/oneself/g,p)));
+    }
+    if(/…|～|〜|\.\.\./.test(a)) out.push(a.replace(/…|～|〜|\.\.\./g," "));
+  });
+  return out;
+}
+function normalize(s){
+  return String(s)
+    .replace(/[…～〜\.\?!,]/g," ")
+    .trim().toLowerCase().replace(/\s+/g," ");
+}
 function isCorrect(input, answer){
   const inp = normalize(input);
-  return answer.split("/").some(a => normalize(a) === inp && inp.length>0);
+  if(!inp) return false;
+  return expand(answer).some(a => normalize(a) === inp);
 }
 function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 function displayQ(q){ return q.split("/")[0]; }
 
-// words: "英語, 日本語"  (comma / 、 / tab)
+// words: "英語, 日本語"
 function parseWords(text){
   const out = [];
   text.split("\n").forEach(line=>{
-    line = line.trim();
-    if(!line) return;
+    line = line.trim(); if(!line) return;
     let parts = line.includes("\t") ? line.split("\t") : line.split(/[,、]/);
     if(parts.length < 2) return;
-    const en = parts[0].trim();
-    const ja = parts.slice(1).join(",").trim();
+    const en = parts[0].trim(); const ja = parts.slice(1).join(",").trim();
     if(en && ja) out.push({en, ja, ex:"", memo:""});
   });
   return out;
 }
-
-// idioms: "英語 | 日本語 | 例文 | メモ"  (pipe or comma separated, ex & memo optional)
+// idioms: "英語 | 日本語 | 例文 | メモ"
 function parseIdioms(text){
   const out = [];
   text.split("\n").forEach(line=>{
-    line = line.trim();
-    if(!line) return;
-    // pipe があればパイプ優先、なければカンマ（, 、）／タブで区切る
+    line = line.trim(); if(!line) return;
     let parts;
     if(line.includes("|")) parts = line.split("|");
     else if(line.includes("\t")) parts = line.split("\t");
@@ -236,19 +389,43 @@ function parseIdioms(text){
   });
   return out;
 }
+function presetItems(){
+  return PRESET.filter(p=>selUnits.includes(p.u))
+    .map(p=>({en:p.en, ja:p.ja, ex:p.ex||"", memo:p.m||"", unit:p.u}));
+}
 
 // ---------- screens ----------
 function renderSetup(){
-  const savedW = localStorage.getItem(LS_WORDS) || "";
-  const savedI = localStorage.getItem(LS_IDIOMS) || "";
+  const savedW = store.get(LS_WORDS) || "";
+  const savedI = store.get(LS_IDIOMS) || "";
   const nW = parseWords(savedW).length;
   const nI = parseIdioms(savedI).length;
+  const nP = presetItems().length;
+  const allOn = selUnits.length === 6;
 
   app.innerHTML = `
-    <h1>単語テスト</h1>
+    <h1>単語・熟語テスト</h1>
+
+    <div class="card feature">
+      <p class="card-title">テスト範囲の熟語<span class="badge-inline">組み込み済み</span></p>
+      <label>出題するユニットを選ぶ</label>
+      <div class="chips" id="chips">
+        <button class="chip all ${allOn?"on":""}" data-u="all">すべて</button>
+        ${[1,2,3,4,5,6].map(u=>`<button class="chip ${selUnits.includes(u)?"on":""}" data-u="${u}">Unit ${u}</button>`).join("")}
+      </div>
+      <div class="mode-group">
+        <button class="mode-btn" data-list="preset" data-mode="ja2en" ${nP?"":"disabled"}>日本語 → 英語</button>
+        <button class="mode-btn" data-list="preset" data-mode="en2ja" ${nP?"":"disabled"}>英語 → 日本語</button>
+      </div>
+      <p class="hint" style="margin:12px 0 0">
+        ワーク Unit 1–6 の EXPRESSIONS／GRAMMAR コーナーと、授業で扱った重要表現を収録（全${PRESET.length}項目）。
+        <b>A / B / one's</b> は省いて入力しても正解になります（例：equip with でもOK）。
+      </p>
+      <p class="count-note">出題対象：${nP}項目</p>
+    </div>
 
     <div class="card">
-      <p class="card-title">単語リスト</p>
+      <p class="card-title">単語リスト（自分で追加）</p>
       <label>1行に「英語, 日本語」</label>
       <textarea id="taW" placeholder="apple, りんご&#10;run, 走る/駆ける&#10;beautiful, 美しい">${escapeHtml(savedW)}</textarea>
       <p class="hint">カンマ（, 、）またはタブ区切り。答えが複数あるときは「/」で区切ると全部正解（例：走る/駆ける）。</p>
@@ -260,10 +437,10 @@ function renderSetup(){
     </div>
 
     <div class="card">
-      <p class="card-title">熟語リスト</p>
+      <p class="card-title">熟語リスト（自分で追加）</p>
       <label>1行に「英語, 日本語, 例文, メモ」</label>
       <textarea id="taI" placeholder="look forward to, ～を楽しみに待つ, I look forward to seeing you., to のあとは名詞/動名詞&#10;put off, ～を延期する, Don't put off your homework.&#10;in charge of, ～を担当して">${escapeHtml(savedI)}</textarea>
-      <p class="hint">カンマ（, 、）区切り。英語・日本語は必須、例文・メモは書いた項目だけ表示されます（空欄なら非表示）。例文などにカンマを含めたいときは「|」（パイプ）区切りも使えます。答えの複数正解は「/」でOK。</p>
+      <p class="hint">カンマ（, 、）区切り。英語・日本語は必須、例文・メモは書いた項目だけ表示されます。例文にカンマを含めたいときは「|」（パイプ）区切りも使えます。</p>
       <div class="mode-group">
         <button class="mode-btn" data-list="idioms" data-mode="ja2en">日本語 → 英語</button>
         <button class="mode-btn" data-list="idioms" data-mode="en2ja">英語 → 日本語</button>
@@ -274,29 +451,51 @@ function renderSetup(){
 
   const taW = document.getElementById("taW");
   const taI = document.getElementById("taI");
-  taW.addEventListener("input", ()=> localStorage.setItem(LS_WORDS, taW.value));
-  taI.addEventListener("input", ()=> localStorage.setItem(LS_IDIOMS, taI.value));
+  taW.addEventListener("input", ()=> store.set(LS_WORDS, taW.value));
+  taI.addEventListener("input", ()=> store.set(LS_IDIOMS, taI.value));
+
+  document.getElementById("chips").querySelectorAll(".chip").forEach(c=>{
+    c.addEventListener("click", ()=>{
+      const u = c.dataset.u;
+      if(u === "all"){
+        selUnits = (selUnits.length === 6) ? [] : [1,2,3,4,5,6];
+      } else {
+        const n = Number(u);
+        selUnits = selUnits.includes(n) ? selUnits.filter(x=>x!==n) : selUnits.concat(n).sort();
+      }
+      store.set(LS_UNITS, JSON.stringify(selUnits));
+      renderSetup();
+    });
+  });
 
   app.querySelectorAll(".mode-btn").forEach(b=>{
     b.addEventListener("click", ()=>{
-      const isWords = b.dataset.list === "words";
-      const text = isWords ? taW.value : taI.value;
-      const items = isWords ? parseWords(text) : parseIdioms(text);
-      if(items.length === 0){
-        alert(isWords
-          ? "有効な単語がありません。「英語, 日本語」の形式で入力してください。"
-          : "有効な熟語がありません。「英語 | 日本語 | 例文 | メモ」の形式で入力してください。");
-        return;
+      const list = b.dataset.list;
+      let items;
+      if(list === "preset"){
+        items = presetItems();
+        if(!items.length){ alert("ユニットを1つ以上選んでください。"); return; }
+      } else {
+        const isWords = list === "words";
+        const text = isWords ? taW.value : taI.value;
+        items = isWords ? parseWords(text) : parseIdioms(text);
+        if(items.length === 0){
+          alert(isWords
+            ? "有効な単語がありません。「英語, 日本語」の形式で入力してください。"
+            : "有効な熟語がありません。「英語 | 日本語 | 例文 | メモ」の形式で入力してください。");
+          return;
+        }
+        store.set(isWords ? LS_WORDS : LS_IDIOMS, text);
       }
-      localStorage.setItem(isWords ? LS_WORDS : LS_IDIOMS, text);
-      startSession(items, b.dataset.mode);
+      startSession(items, b.dataset.mode, list);
     });
   });
 }
 
-function startSession(items, mode){
+function startSession(items, mode, source){
   state.items = items;
   state.mode = mode;
+  state.source = source;
   state.round = 1;
   startRound(items.map((_,i)=>i));
 }
@@ -327,12 +526,14 @@ function renderQuestion(){
     <input type="text" id="ans" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" ${ime} placeholder="答えを入力">
     <div class="feedback" id="fb"></div>
     <button class="btn-primary" id="submit">答え合わせ（Enter）</button>
+    <div class="btn-row"><button class="btn-ghost" id="quit">中断してリストへ</button></div>
   `;
   const inp = document.getElementById("ans");
   const btn = document.getElementById("submit");
   inp.focus();
   const onSubmit = ()=>{ state.answered ? nextQuestion() : checkAnswer(); };
   btn.addEventListener("click", onSubmit);
+  document.getElementById("quit").addEventListener("click", renderSetup);
   inp.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); onSubmit(); }});
 }
 
@@ -349,15 +550,14 @@ function checkAnswer(){
   inp.disabled = true;
   inp.style.borderColor = ok ? "var(--correct)" : "var(--wrong)";
 
-  // extra info (example / memo) shown whenever present
-  let extra = "";
   const rows = [];
+  if(isJa2En && ok) rows.push(`<div class="row"><span class="tag">答え</span><span class="val">${escapeHtml(displayQ(answer))}</span></div>`);
   if(w.ex) rows.push(`<div class="row"><span class="tag">例文</span><span class="val">${escapeHtml(w.ex)}</span></div>`);
   if(w.memo) rows.push(`<div class="row"><span class="tag">メモ</span><span class="val">${escapeHtml(w.memo)}</span></div>`);
-  if(rows.length) extra = `<div class="fb-extra">${rows.join("")}</div>`;
+  if(w.unit) rows.push(`<div class="row"><span class="tag">出典</span><span class="val">Unit ${w.unit}</span></div>`);
+  const extra = rows.length ? `<div class="fb-extra">${rows.join("")}</div>` : "";
 
-  const answerLine = ok
-    ? ""
+  const answerLine = ok ? ""
     : `<div class="fb-answer"><span class="lbl">正解： </span>${escapeHtml(answer.split("/").join(" / "))}</div>`;
 
   document.getElementById("fb").innerHTML =
@@ -383,7 +583,7 @@ function renderResult(){
 
   if(wrong.length === 0){
     app.innerHTML = `
-      <h1>単語テスト</h1>
+      <h1>単語・熟語テスト</h1>
       <div class="card center">
         <div class="cleared">🎉</div>
         <div class="result-num">全問正解</div>
@@ -403,7 +603,7 @@ function renderResult(){
   }).join("");
 
   app.innerHTML = `
-    <h1>単語テスト</h1>
+    <h1>単語・熟語テスト</h1>
     <div class="card center">
       <div class="badge">${state.round}周目 結果</div>
       <div class="result-num">${correct} / ${total}</div>
